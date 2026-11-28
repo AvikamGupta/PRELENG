@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PRLENG – Pearl Engine</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Orbitron:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--panel:#0a1226cc;--line:#2c5cff40;--cy:#4fe3ff;--vi:#a67bff;--gr:#5dffb4;--rd:#ff6b8f;--am:#ffc861;--tx:#e6f1ff;--mu:#8aa0c6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 60% -10%,#14275a,#070c1e 45%,#04060f 80%);color:var(--tx);font-family:'Chakra Petch',system-ui,sans-serif;overflow-x:hidden}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.app{position:relative;z-index:1;display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{padding:18px 12px;border-right:1px solid var(--line);background:#050a18cc;backdrop-filter:blur(14px);display:flex;flex-direction:column;gap:5px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{font:800 17px Orbitron;letter-spacing:1px;margin:0 6px 14px;line-height:1.3}.logo small{display:block;font:400 10px 'Chakra Petch';color:var(--mu)}
+.nav,.btn,.chip{all:unset;box-sizing:border-box;cursor:pointer}
+.nav{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;color:var(--mu);font-size:13.5px;border:1px solid transparent}
+.nav:hover{color:var(--tx);background:#10204a80}.nav.on{color:var(--cy);background:linear-gradient(90deg,#1a3d8f55,transparent);border-color:var(--line);box-shadow:inset 3px 0 0 var(--cy)}
+.nav i{font-style:normal;width:18px;text-align:center}
+.pow{margin-top:auto;font-size:11px;color:var(--mu);padding:10px;border:1px solid var(--line);border-radius:10px}.pow b{color:var(--cy)}
+main{padding:22px 26px 50px;min-width:0}
+h1{font:800 clamp(24px,4vw,40px) Orbitron;margin:0 0 6px}h2{font:600 14px Orbitron;margin:0 0 10px}
+.sub{color:var(--mu);font-size:14px;margin:0 0 16px;max-width:70ch}
+.view{display:none}.view.on{display:block;animation:in .4s}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:1.25fr 1fr}.g3{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;backdrop-filter:blur(10px);box-shadow:0 0 30px #1d4bff14;position:relative;min-width:0;margin-bottom:14px}
+.brainbox{height:380px;padding:0;overflow:hidden}.brainbox canvas{width:100%;height:100%;display:block;cursor:grab}
+.tag{position:absolute;left:14px;top:12px;font-size:12px;color:var(--mu);pointer-events:none}.tag b{color:var(--cy)}
+.legend{position:absolute;left:14px;bottom:12px;display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--mu);pointer-events:none}
+.legend span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--c);box-shadow:0 0 8px var(--c)}
+.brainbox:before,.brainbox:after{content:"";position:absolute;width:24px;height:24px;z-index:2;pointer-events:none;border:2px solid var(--cy);opacity:.8}
+.brainbox:before{left:8px;top:8px;border-right:0;border-bottom:0}.brainbox:after{right:8px;bottom:8px;border-left:0;border-top:0}
+.sl{margin:11px 0}.sl label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}.sl output{color:var(--cy)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:5px;background:linear-gradient(90deg,var(--cy) var(--p,50%),#1b2a55 var(--p,50%));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 12px var(--cy);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:0}
+.btn{display:inline-block;text-align:center;padding:10px 16px;border-radius:10px;font-weight:600;font-size:13px;background:linear-gradient(90deg,#2c5cff,#8a5bff);box-shadow:0 0 22px #4a5cff66;margin:2px 4px 2px 0}
+.btn:hover{filter:brightness(1.15)}.btn.ghost{background:#0f1c40;border:1px solid var(--line);box-shadow:none}
+.btn:focus-visible,.chip:focus-visible,.nav:focus-visible{outline:2px solid var(--cy)}
+.big{font:800 52px Orbitron;color:var(--cy);text-shadow:0 0 24px #4fe3ff80;line-height:1}.delta{font-size:15px;margin-left:8px}
+.up{color:var(--gr)}.dn{color:var(--rd)}.warn{color:var(--am)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair .card{text-align:center}.pair small{color:var(--mu);display:block;margin-bottom:6px;font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.chip{padding:8px 12px;border:1px solid var(--line);border-radius:20px;font-size:12.5px;color:var(--mu);background:#0c1a3d}.chip:hover,.chip.on{color:var(--tx);border-color:var(--cy);background:#12306a}
+.bar{display:grid;grid-template-columns:140px 1fr 64px;gap:10px;align-items:center;font-size:12.5px;margin:9px 0}
+.bar .t{height:8px;border-radius:8px;background:#14224a;overflow:hidden}.bar .t i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--vi),var(--cy));transition:width .6s}.bar span:last-child{text-align:right;color:var(--cy)}
+.node-map{height:340px}.node-map svg{width:100%;height:100%}.nd{cursor:grab}.nd text{fill:var(--tx);font-size:12px;text-anchor:middle;pointer-events:none}.nd rect{fill:#0d1c46;stroke:var(--cy);rx:10}svg text{fill:var(--tx);font-size:12px;text-anchor:middle}
+.log{list-style:none;margin:0;padding:0}.log li{padding:10px 4px;border-bottom:1px solid #ffffff12;display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.ins{padding:12px;border-left:3px solid var(--vi);background:#10183a;border-radius:0 10px 10px 0;margin:10px 0;font-size:13.5px;line-height:1.5}.ins.g{border-color:var(--gr)}.ins.r{border-color:var(--rd)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{padding:12px;border:1px solid var(--line);border-radius:12px;background:#0a1330}.stat b{display:block;font:700 20px Orbitron;color:var(--cy)}.stat small{color:var(--mu);font-size:11.5px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{padding:7px 8px;border-bottom:1px solid #ffffff14;text-align:left}th{color:var(--mu);font-weight:600}.scroll{overflow-x:auto}
+select,textarea,input[type=file]{background:#0c1a3d;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:13px;max-width:100%}
+textarea{width:100%;height:150px;font-family:monospace;font-size:11.5px}
+.chk label{display:inline-flex;gap:6px;align-items:center;margin:4px 12px 4px 0;font-size:13px}
+#tip{position:fixed;z-index:20;display:none;pointer-events:none;background:#071236f0;border:1px solid var(--cy);border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.4}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;z-index:20;background:#0a1a48;border:1px solid var(--cy);border-radius:24px;padding:10px 18px;font-size:13px;transition:.3s;pointer-events:none;max-width:90vw}#toast.on{opacity:1;transform:translate(-50%,0)}
+h1:hover{animation:gl .35s steps(2)}@keyframes gl{25%{text-shadow:3px 0 #ff2b6a,-3px 0 #00e5ff;transform:translateX(2px)}75%{text-shadow:-3px 0 #ff2b6a,3px 0 #00e5ff;transform:translateX(-2px)}}
+@media(max-width:900px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:10px}.logo,.pow{display:none}.g2,.g3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}main{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="stars"></canvas><div id="tip"></div><div id="toast" role="status"></div>
+<div class="app"><aside>
+<div class="logo">PRLENG<br>Pearl Engine<small>Explore. Simulate. Decide.</small></div>
+<button class="nav on" data-v="home"><i>⌂</i>Home</button><button class="nav" data-v="data"><i>▤</i>Data Lab</button><button class="nav" data-v="graph"><i>⬡</i>Causal Graph Studio</button><button class="nav" data-v="whatif"><i>✦</i>What-if Simulator</button><button class="nav" data-v="outcome"><i>◎</i>Outcome Lab</button><button class="nav" data-v="sens"><i>∿</i>Sensitivity &amp; Refutation</button><button class="nav" data-v="insights"><i>✧</i>Insights</button><button class="nav" data-v="history"><i>↺</i>History &amp; Export</button><button class="nav" data-v="tests"><i>✔</i>Test Lab</button>
+<div class="pow">Powered by <b>Causal AI</b><br>Illustrative linear model, not validated research.<br><span id="bk">Backend: checking…</span></div></aside>
+<main>
+<section class="view on" id="home"><h1>What if…?</h1><p class="sub">Pick a scenario (or upload your own CSV in Data Lab), change habits, watch the neural core react.</p>
+<div class="chips" id="scs"></div>
+<div class="grid g2"><div class="card brainbox"><canvas id="b1"></canvas><div class="tag"><b>Neural core</b> · drag to rotate · click a region</div><div class="legend" id="lg"></div></div>
+<div class="card"><h2 id="hd">Simulation controls</h2><div id="ctl"></div><button class="btn" id="run">Run counterfactual analysis</button><button class="btn ghost" id="rst">Reset</button>
+<div style="margin-top:16px"><span class="big" id="gpa">0</span><span class="delta" id="dl"></span><div style="color:var(--mu);font-size:12px;margin-top:4px"><span id="on"></span> · baseline <span id="bl"></span></div></div></div></div>
+<div class="stats"><div class="stat"><b id="s1">0</b><small>Simulations run</small></div><div class="stat"><b id="s2">0</b><small>Variables linked</small></div><div class="stat"><b id="s3">—</b><small>Strongest lever</small></div><div class="stat"><b id="s4">0</b><small>Saved scenarios</small></div></div></section>
+
+<section class="view" id="data"><h1>Data Lab</h1><p class="sub">Steps 1–3, 5, 6: choose data, profile it, pick outcome and actionable variables, validate the graph, check identifiability.</p>
+<div class="card"><h2>1 · Dataset</h2><input type="file" id="file" accept=".csv,.tsv,.txt"> <button class="btn ghost" id="smp">Load messy sample CSV</button><div class="warn" id="derr" style="margin-top:8px;font-size:13px"></div>
+<div id="osw" hidden style="margin-top:10px;font-size:13px">Outcome column: <select id="osel"></select></div></div>
+<div class="card"><h2>3 · Actionable variables (the ones you can change)</h2><div class="chk" id="act"></div></div>
+<div class="card scroll"><h2>2 · Profile</h2><div id="prof"></div></div>
+<div class="grid g2"><div class="card"><h2>5 · Graph validation</h2><div id="val"></div></div><div class="card"><h2>6 · Identifiability</h2><div id="idn"></div></div></div></section>
+
+<section class="view" id="graph"><h1>Causal Graph Studio</h1><p class="sub">Drag nodes. Arrow thickness = causal push on the outcome. Dashed amber links = possible confounding.</p><div class="card node-map"><svg id="svg" viewBox="0 0 700 330"></svg></div></section>
+
+<section class="view" id="whatif"><h1>What-if Simulator</h1><p class="sub">Stage one or several interventions (ADD, SET, MULTIPLY) on a variable, then compare with baseline.</p>
+<div class="chips" id="chips"></div>
+<div class="grid g2"><div class="card brainbox"><canvas id="b2"></canvas><div class="tag"><b id="regTag">Neural core</b></div></div>
+<div><div class="card"><h2 id="q"></h2><div class="chips" id="modes"></div><div class="sl"><label>Amount <output id="amtO"></output></label><input type="range" id="amt"></div>
+<button class="btn" id="add">Add to plan</button><button class="btn" id="fire">Fire simulation</button><button class="btn ghost" id="save">Save scenario</button><button class="btn ghost" id="clr">Clear plan</button><ul class="log" id="plan" style="margin-top:10px"></ul></div>
+<div class="pair"><div class="card"><small>Baseline</small><span class="big" style="color:var(--mu);text-shadow:none;font-size:38px" id="wb">0</span></div><div class="card"><small>Counterfactual</small><span class="big" style="font-size:38px" id="wc">0</span><div id="wd" style="margin-top:6px"></div></div></div>
+<div class="card"><h2>Why this changed</h2><div id="why" style="font-size:13.5px;line-height:1.7;color:#b7c8e6"></div></div></div></div></section>
+
+<section class="view" id="outcome"><h1>Outcome Lab</h1><p class="sub">Outcomes for your current Home sliders, with uncertainty.</p><div class="grid g3" id="outs"></div></section>
+<section class="view" id="sens"><h1>Sensitivity &amp; Refutation</h1><p class="sub">Steps 10–11: perturb causal coefficients, then try to break the estimated effect.</p>
+<div class="card"><h2>Assumption uncertainty</h2><div class="sl"><label>Coefficient error ± <output id="pO"></output></label><input type="range" id="pr" min="5" max="60" step="5" value="25"></div><div id="band"></div><div id="tor"></div></div>
+<div class="card"><h2>Lever strength (20% of range)</h2><div id="sensBars"></div></div>
+<div class="card"><h2>Refutation tests</h2>Variable: <select id="rsel"></select> <button class="btn" id="rrun">Run refutations</button><div id="rout" style="margin-top:10px"></div></div></section>
+<section class="view" id="insights"><h1>Insights &amp; Recommendation</h1><p class="sub">Step 12: impact, uncertainty, limits and a suggested action.</p><div class="card" id="insList"></div><button class="btn" id="applyRec">Load recommended plan into simulator</button></section>
+<section class="view" id="history"><h1>History &amp; Export</h1><p class="sub">Step 13: compare saved scenarios and export. Saved in this browser only.</p>
+<div class="card scroll"><h2>Saved scenario comparison</h2><div id="cmp"></div></div>
+<div class="card"><h2>Export</h2><button class="btn ghost" data-x="json">JSON</button><button class="btn ghost" data-x="csv">CSV</button><button class="btn ghost" data-x="sql">MySQL (prleng_db)</button><button class="btn ghost" id="cp">Copy</button><button class="btn ghost" id="wipe">Clear all</button><textarea id="exp" readonly placeholder="Choose a format…"></textarea></div>
+<div class="card"><h2>Run log</h2><ul class="log" id="log"></ul></div></section>
+<section class="view" id="tests"><h1>Test Lab</h1><p class="sub">Automatic checks of the engine, parser, graph logic and edge cases.</p><button class="btn" id="trun">Run all tests</button><div class="card" id="tout" style="margin-top:12px"></div></section>
+</main></div>
+<script>
+const $=id=>document.getElementById(id),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),f2=x=>(+x).toFixed(2),COL=['#4fe3ff','#a67bff','#5dffb4','#ff6b8f','#ffc861','#7bd0ff','#ff9d5c','#c4ff6b'];
+const rnd=(s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(7);
+const gauss=()=>Math.sqrt(-2*Math.log(rnd()+1e-12))*Math.cos(6.2832*rnd());
+const mk=(k,n,u,min,max,b,w,x={})=>({k,n,u,min,max,b,w,...x});
+const SC={
+student:{id:'student',n:'Student GPA',o:'Predicted GPA',om:10,b0:2.25,V:()=>[mk('att','Attendance','%',40,100,90,.022),mk('stu','Study hours / day','h',0,10,4,.38,{h:6}),mk('slp','Sleep / night','h',3,10,7,0,{o:7.6,q:-.12}),mk('asg','Assignments done','%',20,100,80,.016)]},
+health:{id:'health',n:'Wellness',o:'Predicted wellness',om:100,b0:40,V:()=>[mk('exe','Exercise / week','h',0,14,3,3),mk('slp','Sleep / night','h',3,10,7,0,{o:7.8,q:-2}),mk('die','Diet quality','%',0,100,60,.3),mk('str','Stress level','/10',0,10,5,-3.5)]},
+biz:{id:'biz',n:'Business revenue',o:'Predicted revenue',om:200,b0:20,V:()=>[mk('ads','Ad spend','k$',0,50,20,1.4),mk('prc','Unit price','$',5,50,20,-.6),mk('sup','Support staff','ppl',0,20,5,2.5),mk('qty','Product quality','/10',0,10,6,4)]}};
+const term=(v,x)=>v.w*x+(v.o!=null?v.q*(x-v.o)**2:0)-(v.h!=null?.07*Math.max(0,x-v.h)**2:0);
+const pred=(S,s)=>clamp(S.b0+S.V.reduce((a,v)=>a+term(v,s[v.k]),0),S.lo??0,S.om);
+const base=S=>Object.fromEntries(S.V.map(v=>[v.k,v.b]));
+function apply(S,plan,from){const s={...(from||base(S))};plan.forEach(p=>{const v=S.V.find(v=>v.k===p.k);if(!v)return;let x=s[p.k];x=p.mode==='SET'?p.val:p.mode==='MULTIPLY'?x*p.val:x+p.val;s[p.k]=clamp(x,v.min,v.max)});return s}
+function ols(X,y){const n=X.length,p=X[0].length+1,A=Array.from({length:p},()=>Array(p+1).fill(0));
+ for(let i=0;i<n;i++){const r=[1,...X[i]];for(let a=0;a<p;a++){for(let b=0;b<p;b++)A[a][b]+=r[a]*r[b];A[a][p]+=r[a]*y[i]}}
+ for(let c=0;c<p;c++){let m=c;for(let r=c+1;r<p;r++)if(Math.abs(A[r][c])>Math.abs(A[m][c]))m=r;if(Math.abs(A[m][c])<1e-7)return null;[A[c],A[m]]=[A[m],A[c]];
+  for(let r=0;r<p;r++)if(r!==c){const f=A[r][c]/A[c][c];for(let k=c;k<=p;k++)A[r][k]-=f*A[c][k]}}
+ const w=A.map((r,i)=>r[p]/r[i]),my=y.reduce((a,b)=>a+b)/n;let sr=0,st=0;X.forEach((x,i)=>{const e=y[i]-w[0]-x.reduce((a,v,j)=>a+v*w[j+1],0);sr+=e*e;st+=(y[i]-my)**2});return{w,r2:st?1-sr/st:0}}
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,sd=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)))};
+const corr=(a,b)=>{const ma=mean(a),mb=mean(b);let n=0,da=0,db=0;a.forEach((x,i)=>{n+=(x-ma)*(b[i]-mb);da+=(x-ma)**2;db+=(b[i]-mb)**2});return da&&db?n/Math.sqrt(da*db):0};
+function outl(a){if(a.length<4)return 0;const s=[...a].sort((x,y)=>x-y),q=p=>s[Math.floor((s.length-1)*p)],i=q(.75)-q(.25);return a.filter(x=>x<q(.25)-1.5*i||x>q(.75)+1.5*i).length}
+function hasCycle(E){const g={},c={};E.forEach(([a,b])=>{(g[a]=g[a]||[]).push(b);g[b]=g[b]||[]});const d=u=>{c[u]=1;for(const w of g[u]){if(c[w]===1)return true;if(!c[w]&&d(w))return true}c[u]=2;return false};return Object.keys(g).some(u=>!c[u]&&d(u))}
+function parseCSV(t){t=String(t).replace(/^\uFEFF/,'').trim();if(!t)return null;const L=t.split(/\r?\n/).filter(l=>l.trim()),f=L[0],d=f.includes('\t')?'\t':f.split(';').length>f.split(',').length?';':',';
+ const sp=l=>{const o=[];let c='',q=0;for(let i=0;i<l.length;i++){const ch=l[i];if(ch==='"'){if(q&&l[i+1]==='"'){c+='"';i++}else q=!q}else if(ch===d&&!q){o.push(c.trim());c=''}else c+=ch}o.push(c.trim());return o};return{h:sp(f),rows:L.slice(1).map(sp)}}
+function buildCSV(t){const p=parseCSV(t);if(!p||p.rows.length<5)return{err:'Need a header row and at least 5 data rows.'};const cols=[],names=[],prof=[],skip=[];
+ p.h.forEach((h,j)=>{const raw=p.rows.map(r=>(r[j]??'').trim()),ne=raw.filter(x=>x!=='');
+  if(ne.length>=p.rows.length*.5&&ne.filter(x=>Number.isFinite(+x)).length/ne.length>=.7){const v=raw.map(x=>x===''||!Number.isFinite(+x)?null:+x),ok=v.filter(x=>x!==null),m=mean(ok);
+   cols.push(v.map(x=>x===null?m:x));names.push(h||'col'+j);prof.push({n:h||'col'+j,miss:v.length-ok.length,mean:m,sd:sd(ok),out:outl(ok)})}else skip.push(h)});
+ if(cols.length<2)return{err:'Need at least 2 numeric columns (found '+cols.length+').'};return{names,cols,prof,skip,n:p.rows.length}}
+function fitCSV(B,oi,nm){const pi=B.names.map((_,i)=>i).filter(i=>i!==oi),y=B.cols[oi],X=B.cols[0].map((_,r)=>pi.map(i=>B.cols[i][r])),f=ols(X,y);
+ if(!f)return{err:'Cannot fit: predictors are constant or perfectly collinear.'};const r=Math.max(...y)-Math.min(...y)||1;
+ return{id:'csv',n:nm||'Uploaded data',o:'Predicted '+B.names[oi],lo:Math.min(...y)-r,om:Math.max(...y)+r,b0:f.w[0],r2:f.r2,D:{X,y},miss:pi.map(i=>B.prof[i].miss),
+  V:pi.map((i,j)=>{const c=B.cols[i],mn=Math.min(...c),mx=Math.max(...c);return mk('c'+i,B.names[i],'',mn,mx>mn?mx:mn+1,B.prof[i].mean,f.w[j+1])})}}
+function ensureD(S){if(S.D)return;const X=[],y=[];for(let i=0;i<250;i++){const s={},r=S.V.map(v=>(s[v.k]=clamp(v.b+gauss()*(v.max-v.min)/5,v.min,v.max)));X.push(r);y.push(pred(S,s)+gauss()*S.om*.03)}S.D={X,y}}
+function mc(S,plan,pert,n=300){const b=base(S),c=apply(S,plan),ds=[];for(let i=0;i<n;i++){const T={...S,V:S.V.map(v=>{const f=1+(rnd()*2-1)*pert;return{...v,w:v.w*f,q:v.q!=null?v.q*f:v.q}})};ds.push(pred(T,c)-pred(T,b))}ds.sort((a,b)=>a-b);return{lo:ds[(n*.05)|0],hi:ds[(n*.95)|0],mean:mean(ds),pos:ds.filter(x=>x>0).length/n}}
+function tornado(S,plan,pert){const b=base(S),c=apply(S,plan);return S.V.map(v=>{const d=f=>{const T={...S,V:S.V.map(u=>u===v?{...u,w:u.w*f,q:u.q!=null?u.q*f:u.q}:u)};return pred(T,c)-pred(T,b)};const a=d(1-pert),z=d(1+pert);return{n:v.n,lo:Math.min(a,z),hi:Math.max(a,z)}})}
+function rec(S,act,N=1500){const b=base(S),vs=S.V.filter(v=>act.includes(v.k));let best={s:b,y:pred(S,b)};for(let i=0;i<N;i++){const s={...b};vs.forEach(v=>{s[v.k]=clamp(v.b+(rnd()*2-1)*(v.max-v.min)*.35,v.min,v.max)});const y=pred(S,s);if(y>best.y)best={s,y}}
+ return{plan:vs.filter(v=>Math.abs(best.s[v.k]-v.b)>1e-9).map(v=>({k:v.k,mode:'SET',val:+best.s[v.k].toFixed(2)})),y:best.y}}
+function shuf(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=(rnd()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function refute(S,ti){ensureD(S);const{X,y}=S.D,F=ols(X,y);if(!F)return[{ok:false,n:'Model fit',m:'Could not fit data.'}];const e=F.w[ti+1],out=[];
+ let c=0;for(let i=0;i<80;i++){const f=ols(X,shuf(y));if(f&&Math.abs(f.w[ti+1])>=Math.abs(e))c++}const p=c/80;out.push({ok:p<.05,n:'Placebo (shuffled outcome)',m:`estimate ${e.toFixed(4)}; placebo p = ${p.toFixed(3)} (pass if < 0.05)`});
+ const f2_=ols(X.map(r=>[...r,gauss()]),y),ch=f2_?Math.abs(f2_.w[ti+1]-e)/(Math.abs(e)||1):9;out.push({ok:ch<.1,n:'Random common cause',m:`effect changed ${(ch*100).toFixed(1)}% after adding a random confounder (pass if < 10%)`});
+ const cs=[];for(let i=0;i<8;i++){const ix=shuf(X.map((_,j)=>j)).slice(0,Math.floor(X.length*.8)),f=ols(ix.map(j=>X[j]),ix.map(j=>y[j]));if(f)cs.push(f.w[ti+1])}
+ const dv=cs.length?Math.max(...cs.map(x=>Math.abs(x-e)))/(Math.abs(e)||1):9;out.push({ok:dv<.3&&cs.every(x=>x*e>=0),n:'Data subset (80%)',m:`max deviation ${(dv*100).toFixed(1)}% over 8 subsets (pass if < 30%, same sign)`});return out}
+function checks(S){ensureD(S);const D=S.D,n=D.y.length,p=S.V.length,C=S.V.map((_,j)=>D.X.map(r=>r[j])),out=[],idn=[],pairs=[];
+ for(let i=0;i<p;i++)for(let j=i+1;j<p;j++){const r=corr(C[i],C[j]);if(Math.abs(r)>.7)pairs.push([i,j,r])}
+ const E=S.V.map(v=>[v.k,'Y']).concat(pairs.map(([i,j])=>[S.V[i].k,S.V[j].k]));
+ out.push(hasCycle(E)?['bad','Cycle detected in causal graph.']:['ok','Graph is acyclic (valid DAG).']);
+ pairs.forEach(([i,j,r])=>out.push(['warn',`Possible confounding/collinearity: ${S.V[i].n} ↔ ${S.V[j].n} (r=${r.toFixed(2)}).`]));
+ S.V.forEach((v,j)=>{if(Math.abs(corr(C[j],D.y))<.05)out.push(['warn',`${v.n} has almost no association with the outcome; the causal link is questionable.`])});
+ if(S.r2!=null&&S.r2<.3)out.push(['warn',`Low model fit (R²=${S.r2.toFixed(2)}): important variables may be missing.`]);
+ const ok=(c,m)=>idn.push([c?'ok':'bad',m]);ok(n>=p*10,`Sample size ${n} for ${p} predictors (need ≥ 10 each).`);ok(C.every(c=>sd(c)>1e-9),'All predictors vary.');ok(!pairs.some(x=>Math.abs(x[2])>.95),'No near-perfect collinearity.');ok(sd(D.y)>1e-9,'Outcome varies.');ok(!!ols(D.X,D.y),'Effects solvable by adjustment regression (assumes no hidden confounders).');return{out,idn,pairs}}
+const levers=(S,st)=>S.V.map(v=>{const r=(v.max-v.min)*.2,a=pred(S,{...st,[v.k]:clamp(st[v.k]+r,v.min,v.max)})-pred(S,st),d=pred(S,{...st,[v.k]:clamp(st[v.k]-r,v.min,v.max)})-pred(S,st);return{...v,up:a,dn:d}}).sort((a,b)=>Math.abs(b.up)-Math.abs(a.up));
+
+/* ---------- state ---------- */
+let S,st,plan=[],cw=0,mode='ADD',amt=0,runs=[],saved=[],act=[],B=null,pert=.25,lastRec=null;
+try{const d=JSON.parse(localStorage.getItem('prleng')||'{}');runs=d.runs||[];saved=d.saved||[]}catch(e){}
+const persist=()=>{try{localStorage.setItem('prleng',JSON.stringify({runs:runs.slice(0,60),saved}))}catch(e){}};
+const nm=k=>esc((S.V.find(v=>v.k===k)||{n:k}).n),stp=v=>{const r=v.max-v.min;return r>=8?(r>=60?1:.5):+(r/50).toPrecision(1)||.01};
+const pct=i=>((i.value-i.min)/(i.max-i.min)*100)+'%';
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove('on'),2400)}
+
+/* ---------- starfield ---------- */
+(function(){const c=$('stars'),x=c.getContext('2d');let w,h,P=[];function rs(){w=c.width=innerWidth;h=c.height=innerHeight;P=Array.from({length:110},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.3+.2,s:Math.random()*.15+.03}))}rs();addEventListener('resize',rs);
+(function t(){x.clearRect(0,0,w,h);x.fillStyle='#bcd7ff';P.forEach(p=>{p.y+=p.s;if(p.y>h)p.y=0;x.globalAlpha=.3+p.r/2;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});requestAnimationFrame(t)})()})();
+
+/* ---------- 3D brain ---------- */
+function Brain(cv){const x=cv.getContext('2d');let W,H,rotY=0,rotX=.25,drag=false,lx=0,ly=0,boost=0,focus=-1,sx=0,sy=0,pr=[];const N=[],E=[],P=[],REG=['Occipital lobe','Frontal lobe','Temporal lobe','Parietal lobe'];
+ const col=z=>S.V[z%S.V.length].c,zone=(px,py,pz)=>pz>.35&&py>-.1?1:pz<-.4?0:py<-.25?2:3;
+ for(let h=-1;h<=1;h+=2)for(let i=0;i<150;i++){const u=Math.random()*6.283,v=Math.acos(2*Math.random()-1),r=.9+Math.random()*.12;let px=Math.sin(v)*Math.cos(u),py=Math.cos(v)*.78,pz=Math.sin(v)*Math.sin(u)*1.25;px=h*(.12+Math.abs(px)*.62)+h*.08;py=py*r-(py<-.3?.15*Math.abs(px):0);pz*=r;N.push({x:px,y:-py,z:pz,z0:zone(px,-py,pz),a:Math.random()*6.28})}
+ for(let i=0;i<N.length;i++){let c=0;for(let j=i+1;j<N.length&&c<3;j++)if(Math.hypot(N[i].x-N[j].x,N[i].y-N[j].y,N[i].z-N[j].z)<.34){E.push([i,j]);c++}}
+ const fire=(zn,n)=>{for(let k=0;k<n;k++){const e=E[(Math.random()*E.length)|0];if(zn<0||N[e[0]].z0===zn)P.push({e,t:Math.random()*.3,s:.012+Math.random()*.02,z:N[e[0]].z0})}};
+ const rs=()=>{W=cv.width=cv.clientWidth*devicePixelRatio;H=cv.height=cv.clientHeight*devicePixelRatio};rs();addEventListener('resize',rs);
+ const near=e=>{const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*devicePixelRatio,my=(e.clientY-r.top)*devicePixelRatio;let b=-1,bd=32*devicePixelRatio;pr.forEach((p,i)=>{const d=Math.hypot(p.x-mx,p.y-my);if(d<bd){bd=d;b=i}});return b<0?-1:N[b].z0};
+ cv.onpointerdown=e=>{drag=true;sx=lx=e.clientX;sy=ly=e.clientY;cv.setPointerCapture(e.pointerId)};
+ cv.onpointerup=e=>{drag=false;if(Math.hypot(e.clientX-sx,e.clientY-sy)<5){const z=near(e);if(z>=0)onBrainPick(z)}};
+ cv.onpointerleave=()=>{$('tip').style.display='none';focus=-1};
+ cv.onpointermove=e=>{if(drag){rotY+=(e.clientX-lx)*.008;rotX=clamp(rotX+(e.clientY-ly)*.006,-.9,.9);lx=e.clientX;ly=e.clientY}else{const z=near(e),t=$('tip');if(z>=0){const v=S.V[z%S.V.length];t.style.display='block';t.style.left=e.clientX+14+'px';t.style.top=e.clientY+14+'px';t.innerHTML=`<b style="color:${v.c}">${REG[z]}</b><br>${esc(v.n)}: ${+(+st[v.k]).toFixed(2)}${v.u}<br><span style="color:var(--mu)">Click to fire</span>`;focus=z}else{t.style.display='none';focus=-1}}};
+ const proj=n=>{const cy=Math.cos(rotY),sy=Math.sin(rotY),cx=Math.cos(rotX),sx=Math.sin(rotX);let X=n.x*cy+n.z*sy,Z=-n.x*sy+n.z*cy,Y=n.y*cx-Z*sx;Z=n.y*sx+Z*cx;const sc=Math.min(W,H)*.34,f=2.6/(2.6+Z*.9);return{x:W/2+X*sc*f,y:H/2+Y*sc*f,z:Z,f}};
+ (function frame(){if(S&&W){x.clearRect(0,0,W,H);rotY+=drag?0:.004;boost*=.97;if(Math.random()<.06+boost)fire(-1,1);pr=N.map(proj);x.lineWidth=devicePixelRatio*.6;
+  E.forEach(([a,b])=>{const A=pr[a],Bq=pr[b];x.strokeStyle=focus===N[a].z0?'rgba(120,230,255,.45)':'rgba(70,120,255,.16)';x.beginPath();x.moveTo(A.x,A.y);x.lineTo(Bq.x,Bq.y);x.stroke()});
+  P.forEach(p=>{p.t+=p.s+boost*.01;const A=pr[p.e[0]],Bq=pr[p.e[1]],c=col(p.z);x.fillStyle=c;x.shadowColor=c;x.shadowBlur=14*devicePixelRatio;x.beginPath();x.arc(A.x+(Bq.x-A.x)*p.t,A.y+(Bq.y-A.y)*p.t,2.4*devicePixelRatio,0,7);x.fill();x.shadowBlur=0});
+  for(let i=P.length-1;i>=0;i--)if(P[i].t>=1)P.splice(i,1);
+  N.forEach((n,i)=>{const p=pr[i],c=col(n.z0),hot=focus===n.z0;n.a+=.03;x.globalAlpha=clamp(.65+p.z*.3,.2,1)*(focus<0||hot?1:.5);x.fillStyle=c;x.shadowColor=c;x.shadowBlur=(hot?12:5)*devicePixelRatio;x.beginPath();x.arc(p.x,p.y,(1.3+Math.sin(n.a)*.4+(hot?1:0))*devicePixelRatio*p.f,0,7);x.fill();x.shadowBlur=0;x.globalAlpha=1});
+  const t=performance.now()/1000;x.strokeStyle='rgba(79,227,255,.18)';x.beginPath();x.ellipse(W/2,H/2+Math.sin(t)*H*.28,W*.28,W*.05,0,0,7);x.stroke()}requestAnimationFrame(frame)})();
+ return{burst(z){focus=z;boost=.35;fire(z,40);setTimeout(()=>focus=-1,2200)},focus:z=>focus=z}}
+const B1=Brain($('b1')),B2=Brain($('b2')),pulse=z=>{B1.burst(z<0?-1:z%4);B2.burst(z<0?-1:z%4)};
+
+/* ---------- scenario setup ---------- */
+function setS(s){S=s;if(typeof S.V==='function')S.V=S.V();S.V.forEach((v,i)=>v.c=COL[i%8]);ensureD(S);st=base(S);plan=[];cw=0;act=S.V.map(v=>v.k);
+ $('hd').textContent='Simulation controls · '+S.n;$('on').textContent=S.o;$('s2').textContent=S.V.length;
+ $('lg').innerHTML=S.V.slice(0,4).map(v=>`<span style="--c:${v.c}">${esc(v.n)}</span>`).join('');
+ $('ctl').innerHTML='';S.V.forEach((v,i)=>{const d=document.createElement('div');d.className='sl';d.innerHTML=`<label>${esc(v.n)}<output id="o_${v.k}"></output></label><input type="range" id="r_${v.k}" min="${v.min}" max="${v.max}" step="${stp(v)}" value="${v.b}">`;$('ctl').appendChild(d);
+  const r=d.querySelector('input');r.oninput=()=>{st[v.k]=+r.value;refresh();B1.focus(i%4);clearTimeout(r.t);r.t=setTimeout(()=>B1.focus(-1),1200)};r.onchange=()=>pulse(i)});
+ $('chips').innerHTML='';S.V.forEach((v,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=`What if ${v.n} changes?`;b.onclick=()=>{cw=i;setAmt();pulse(i)};$('chips').appendChild(b)});
+ $('rsel').innerHTML=S.V.map((v,i)=>`<option value="${i}">${esc(v.n)}</option>`).join('');$('rout').innerHTML='';
+ $('act').innerHTML=S.V.map(v=>`<label><input type="checkbox" value="${v.k}" checked>${esc(v.n)}</label>`).join('');$('act').onchange=()=>{act=[...$('act').querySelectorAll('input:checked')].map(i=>i.value);refresh()};
+ S.V.forEach(v=>{delete v.x;delete v.y});setAmt();refresh();dataView();$('osw').hidden=!B}
+function setAmt(){const v=S.V[cw],r=v.max-v.min,a=$('amt');
+ if(mode==='ADD'){a.min=-r/2;a.max=r/2;a.step=stp(v)}else if(mode==='SET'){a.min=v.min;a.max=v.max;a.step=stp(v)}else{a.min=.5;a.max=1.5;a.step=.05}
+ a.value=mode==='ADD'?+(r*.1).toFixed(2):mode==='SET'?v.b:1.1;amt=+a.value;
+ $('modes').innerHTML=['ADD','SET','MULTIPLY'].map(m=>`<button class="chip${m===mode?' on':''}" data-m="${m}">${m}</button>`).join('');
+ document.querySelectorAll('#chips .chip').forEach((c,i)=>c.classList.toggle('on',i===cw));
+ $('q').textContent=`What if ${v.n} changes?`;$('regTag').textContent=['Occipital','Frontal','Temporal','Parietal'][cw%4]+' lobe · '+v.n;calcWI()}
+$('modes').onclick=e=>{if(e.target.dataset.m){mode=e.target.dataset.m;setAmt()}};
+const pend=()=>({k:S.V[cw].k,mode,val:amt}),eff=()=>[...plan.filter(p=>p.k!==S.V[cw].k),pend()];
+function calcWI(){const a=$('amt');a.style.setProperty('--p',pct(a));$('amtO').textContent=(mode==='ADD'&&amt>0?'+':'')+(+amt.toFixed(3))+(mode==='MULTIPLY'?'×':S.V[cw].u);
+ const e=eff(),b=pred(S,base(S)),c=pred(S,apply(S,e)),d=c-b,m=mc(S,e,pert);$('wb').textContent=f2(b);$('wc').textContent=f2(c);
+ $('wd').innerHTML=`<span class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${f2(Math.abs(d))}</span><br><small style="color:var(--mu)">90% band ${f2(m.lo)} … ${f2(m.hi)}</small>`;
+ $('plan').innerHTML=plan.length?plan.map((p,i)=>`<li><span>${nm(p.k)} · ${p.mode} ${p.val}</span><button class="chip" data-d="${i}">✕</button></li>`).join(''):'<li><span>No staged interventions yet.</span></li>';
+ const s=apply(S,e),ct=S.V.map(v=>[esc(v.n),term(v,s[v.k])-term(v,v.b)]).filter(x=>Math.abs(x[1])>1e-9);
+ $('why').innerHTML=ct.length?ct.map(x=>`${x[0]}: <b class="${x[1]>=0?'up':'dn'}">${x[1]>=0?'+':''}${f2(x[1])}</b>`).join(' · ')+'<br>Each term is that variable\'s causal coefficient applied to its change; the result is clamped to the outcome range.':'No change applied.'}
+$('amt').oninput=e=>{amt=+e.target.value;calcWI()};$('plan').onclick=e=>{if(e.target.dataset.d!=null){plan.splice(+e.target.dataset.d,1);calcWI()}};
+$('add').onclick=()=>{plan=eff();calcWI();toast('Added to plan')};$('clr').onclick=()=>{plan=[];calcWI()};
+const planTxt=p=>p.map(x=>`${S.V.find(v=>v.k===x.k).n} ${x.mode} ${x.val}`).join('; ')||'none';
+$('fire').onclick=()=>{const e=eff();pulse(cw);log('What-if',`${planTxt(e)} → ${f2(pred(S,apply(S,e)))}`);calcWI()};
+$('save').onclick=async()=>{const e=eff(),m=mc(S,e,pert),r={sc:S.id,name:`${S.n}: ${planTxt(e)}`,plan:e,y:pred(S,apply(S,e)),b:pred(S,base(S)),lo:m.lo,hi:m.hi};
+ if(online){try{await api('/scenarios',{method:'POST',body:{...r,model:modelOf()}});await loadSaved();log('Saved',planTxt(e));return toast('Saved to MySQL')}catch(x){toast('Backend error ('+x.message+'): saved in browser instead')}}
+ saved.push(r);persist();log('Saved',planTxt(e));toast('Scenario saved');refresh()};
+
+/* ---------- render ---------- */
+function refresh(){S.V.forEach(v=>{const r=$('r_'+v.k);r.value=st[v.k];r.style.setProperty('--p',pct(r));$('o_'+v.k).textContent=+(+st[v.k]).toFixed(2)+v.u});
+ const g=pred(S,st),b=pred(S,base(S)),d=g-b;$('gpa').textContent=f2(g);$('bl').textContent=f2(b);$('dl').innerHTML=`<span class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${f2(Math.abs(d))}</span>`;
+ const L=levers(S,st);$('s3').textContent=L[0].n.split(' ')[0];$('s4').textContent=saved.filter(s=>s.sc===S.id).length;$('s1').textContent=runs.length;
+ const m=mc(S,S.V.map(v=>({k:v.k,mode:'SET',val:st[v.k]})),pert);
+ $('outs').innerHTML=[[S.o,f2(g)],['Change vs baseline',(d>=0?'+':'')+f2(d)],['90% band',f2(m.lo)+' … '+f2(m.hi)],['Chance it improves',Math.round(m.pos*100)+'%']].map(a=>`<div class="card"><small style="color:var(--mu)">${a[0]}</small><div class="big" style="font-size:26px;margin-top:8px">${a[1]}</div></div>`).join('');
+ const mx=Math.max(...L.map(l=>Math.abs(l.up)))||1;$('sensBars').innerHTML=L.map(l=>`<div class="bar"><span>${esc(l.n)}</span><div class="t"><i style="width:${Math.abs(l.up)/mx*100}%"></i></div><span>${l.up>=0?'+':''}${f2(l.up)}</span></div>`).join('');
+ $('pO').textContent=Math.round(pert*100)+'%';const p2=S.V.map(v=>({k:v.k,mode:'SET',val:st[v.k]})),mm=mc(S,p2,pert);
+ $('band').innerHTML=`<div class="ins">Current sliders change the outcome by <b>${f2(d)}</b>. With ±${Math.round(pert*100)}% error in every coefficient the 90% band is <b>${f2(mm.lo)} … ${f2(mm.hi)}</b>; chance of improvement ${Math.round(mm.pos*100)}%.</div>`;
+ const T=tornado(S,p2,pert),tm=Math.max(...T.map(t=>Math.max(Math.abs(t.lo),Math.abs(t.hi))))||1;$('tor').innerHTML='<small style="color:var(--mu)">Effect swing if one coefficient is wrong</small>'+T.map(t=>`<div class="bar"><span>${esc(t.n)}</span><div class="t"><i style="width:${(t.hi-t.lo)/(2*tm)*100}%"></i></div><span>${f2(t.lo)}…${f2(t.hi)}</span></div>`).join('');
+ insights();calcWI();renderHist();if($('graph').classList.contains('on'))drawGraph()}
+const ins=(c,h)=>`<div class="ins ${c}">${h}</div>`;
+function insights(){const L=levers(S,st),b=pred(S,base(S)),R=lastRec=rec(S,act),k=checks(S),h=[],m=mc(S,R.plan,pert);
+ h.push(ins('g',`Biggest lever: <b>${esc(L[0].n)}</b>. A 20% range shift moves ${esc(S.o)} by ${f2(L[0].up)}.`));
+ h.push(ins('',R.plan.length?`Recommended plan (actionable variables only): ${R.plan.map(p=>nm(p.k)+' → '+p.val).join(', ')} gives <b>${f2(R.y)}</b> vs baseline ${f2(b)}.`:'No improvement found within ±35% of each variable\'s range.'));
+ h.push(ins(m.lo<0?'r':'',`Under ±${Math.round(pert*100)}% coefficient uncertainty the gain is between ${f2(m.lo)} and ${f2(m.hi)}.`+(m.lo<0?' The plan might not help if assumptions are wrong.':'')));
+ k.out.concat(k.idn).filter(x=>x[0]!=='ok').forEach(x=>h.push(ins(x[0]==='bad'?'r':'',esc(x[1]))));
+ h.push(ins('','Limits: results come from assumed or fitted linear effects and observed variables only. They are not proof of causation.'));$('insList').innerHTML=h.join('')}
+$('applyRec').onclick=()=>{if(lastRec&&lastRec.plan.length){plan=lastRec.plan;go('whatif');toast('Plan loaded')}else toast('No recommended changes')};
+function dataView(){const D=S.D,cs=[...S.V.map((v,j)=>[v.n,D.X.map(r=>r[j]),S.miss?S.miss[j]:0]),[S.o.replace('Predicted ',''),D.y,0]];
+ $('prof').innerHTML=`<p style="font-size:13px;color:var(--mu);margin:0 0 8px">${D.y.length} rows${S.id==='csv'?'':' (simulated from the scenario model)'}${B&&B.skip.length?' · skipped non-numeric: '+B.skip.map(esc).join(', '):''}${S.r2!=null?' · fit R² '+f2(S.r2):''}</p><table><tr><th>Column</th><th>Missing</th><th>Mean</th><th>SD</th><th>Outliers</th><th>Corr w/ outcome</th></tr>${cs.map(c=>`<tr><td>${esc(c[0])}</td><td>${c[2]}</td><td>${f2(mean(c[1]))}</td><td>${f2(sd(c[1]))}</td><td>${outl(c[1])}</td><td>${f2(corr(c[1],D.y))}</td></tr>`).join('')}</table>`;
+ const k=checks(S),ic={ok:'✔',warn:'⚠',bad:'✖'},cl={ok:'up',warn:'warn',bad:'dn'},li=a=>a.map(x=>`<div style="margin:6px 0;font-size:13px"><b class="${cl[x[0]]}">${ic[x[0]]}</b> ${esc(x[1])}</div>`).join('');$('val').innerHTML=li(k.out);$('idn').innerHTML=li(k.idn)}
+function drawGraph(){const n=S.V.length,T={x:560,y:165};S.V.forEach((v,i)=>{v.x??=90;v.y??=n>1?35+i*(260/(n-1)):165});const L=levers(S,st),m=Math.max(...L.map(l=>Math.abs(l.up)))||1,k=checks(S);let h='';
+ k.pairs.forEach(([i,j])=>h+=`<line x1="${S.V[i].x}" y1="${S.V[i].y}" x2="${S.V[j].x}" y2="${S.V[j].y}" stroke="#ffc861" stroke-dasharray="4 4" opacity=".6"/>`);
+ S.V.forEach(v=>{const l=L.find(a=>a.k===v.k);h+=`<line x1="${v.x+50}" y1="${v.y}" x2="${T.x-50}" y2="${T.y}" stroke="${v.c}" stroke-width="${1+Math.abs(l.up)/m*7}" opacity=".8"/>`});
+ h+=`<g><rect x="${T.x-50}" y="${T.y-22}" width="120" height="44" rx="10" fill="#0d1c46" stroke="#a67bff"/><text x="${T.x+10}" y="${T.y+4}">${esc(S.o.replace('Predicted ','').slice(0,16))}</text></g>`;
+ S.V.forEach((v,i)=>h+=`<g class="nd" data-i="${i}"><rect x="${v.x-50}" y="${v.y-18}" width="100" height="36"/><text x="${v.x}" y="${v.y+4}">${esc(v.n.slice(0,15))}</text></g>`);$('svg').innerHTML=h}
+let dn=null;$('svg').onpointerdown=e=>{const g=e.target.closest('.nd');if(g){dn=S.V[+g.dataset.i];$('svg').setPointerCapture(e.pointerId)}};$('svg').onpointerup=()=>dn=null;
+$('svg').onpointermove=e=>{if(!dn)return;const r=$('svg').getBoundingClientRect();dn.x=clamp((e.clientX-r.left)/r.width*700,55,420);dn.y=clamp((e.clientY-r.top)/r.height*330,25,305);drawGraph()};
+function renderHist(){$('log').innerHTML=runs.length?runs.slice(0,40).map(r=>`<li><span><b style="color:var(--cy)">${esc(r.t)}</b> · ${esc(r.m)}</span><span style="color:var(--mu)">${new Date(r.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span></li>`).join(''):'<li><span>No runs yet.</span></li>';
+ const sv=saved.filter(s=>s.sc===S.id).sort((a,b)=>b.y-a.y);$('cmp').innerHTML=sv.length?`<table><tr><th></th><th>Scenario</th><th>Outcome</th><th>Δ vs base</th><th>90% band</th></tr>${sv.map((s,i)=>`<tr><td>${i?'':'★'}</td><td>${esc(s.name)}</td><td>${f2(s.y)}</td><td class="${s.y>=s.b?'up':'dn'}">${f2(s.y-s.b)}</td><td>${f2(s.lo)} … ${f2(s.hi)}</td></tr>`).join('')}</table>`:'Save scenarios from the What-if Simulator to compare them.'}
+function log(t,m){runs.unshift({t,m,at:Date.now()});persist();renderHist();$('s1').textContent=runs.length}
+$('run').onclick=()=>{pulse(-1);log('Run',`${f2(pred(S,st))} vs baseline ${f2(pred(S,base(S)))}`);toast('Simulation complete')};$('rst').onclick=()=>{st=base(S);refresh()};
+$('pr').oninput=e=>{pert=+e.target.value/100;refresh()};
+$('rrun').onclick=()=>{const r=refute(S,+$('rsel').value);$('rout').innerHTML=r.map(x=>`<div style="margin:6px 0;font-size:13px"><b class="${x.ok?'up':'dn'}">${x.ok?'✔ PASS':'✖ FAIL'}</b> ${x.n}: ${esc(x.m)}</div>`).join('')+(r.every(x=>x.ok)?ins('g','The estimated effect survived all checks.'):ins('r','At least one check failed: treat this effect as unreliable.'));log('Refute',S.V[+$('rsel').value].n)};
+
+/* ---------- data upload ---------- */
+function loadCSV(t,name){const b=buildCSV(t);if(b.err){$('derr').textContent=b.err;toast(b.err);return}B=b;B.name=name;$('derr').textContent='';fitFrom(b.names.length-1)}
+function fitFrom(oi){const s=fitCSV(B,oi,B.name);if(s.err){$('derr').textContent=s.err;toast(s.err);return}setS(s);$('osel').innerHTML=B.names.map((n,i)=>`<option value="${i}"${i===oi?' selected':''}>${esc(n)}</option>`).join('');toast('Model fitted · '+B.names.length+' numeric columns')}
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(!/\.(csv|tsv|txt)$/i.test(f.name)){toast('Please upload a .csv file (export Excel sheets as CSV).');return}const r=new FileReader();r.onload=()=>loadCSV(r.result,f.name);r.onerror=()=>toast('Could not read file');r.readAsText(f)};
+$('osel').onchange=e=>fitFrom(+e.target.value);
+$('smp').onclick=()=>{let s='hours_study,sleep_hours,attendance,section,score\n';for(let i=0;i<40;i++){const h=i===13?80:rnd()*8,sl=4+rnd()*5,at=50+rnd()*50,sc=30+5*Math.min(h,8)+2*sl+.3*at+gauss()*4;s+=`${h.toFixed(1)},${i%11===0?'':sl.toFixed(1)},${i===5?'N/A':at.toFixed(0)},${i%2?'A':'B'},${sc.toFixed(1)}\n`}loadCSV(s,'sample.csv')};
+$('scs').innerHTML=Object.values(SC).map(s=>`<button class="chip" data-s="${s.id}">${s.n}</button>`).join('')+'<button class="chip" data-s="up">Upload CSV →</button>';
+$('scs').onclick=e=>{const k=e.target.dataset.s;if(!k)return;if(k==='up')return go('data');B=null;setS({...SC[k],D:null})};
+
+/* ---------- export ---------- */
+const sq=s=>String(s).replace(/'/g,"''"),mvq="(SELECT model_version_id FROM model_versions WHERE model_name='PRLENG Linear SCM' AND version_number='1.0')";
+function exp(t){const sv=saved.filter(s=>s.sc===S.id);if(t==='json')return JSON.stringify({scenario:S.n,outcome:S.o,coefficients:S.V.map(v=>({v:v.n,w:v.w})),saved:sv},null,1);
+ if(t==='csv')return'scenario,outcome,baseline,delta,lo,hi\n'+sv.map(s=>`"${s.name.replace(/"/g,'""')}",${f2(s.y)},${f2(s.b)},${f2(s.y-s.b)},${f2(s.lo)},${f2(s.hi)}`).join('\n');
+ let q=`USE prleng_db;\nINSERT IGNORE INTO model_versions(model_name,version_number,model_description) VALUES('PRLENG Linear SCM','1.0','Exported from PRLENG web app');\n`;
+ q+=S.V.concat([{n:S.o,u:''}]).map(v=>`INSERT IGNORE INTO variables(domain_id,variable_name,unit,data_type) VALUES(7,'${sq(v.n)}','${sq(v.u||'')}','NUMERIC');`).join('\n')+'\n';
+ const vid=n=>`(SELECT variable_id FROM variables WHERE domain_id=7 AND variable_name='${sq(n)}')`;
+ q+=S.V.map(v=>`INSERT INTO causal_relationships(model_version_id,source_variable_id,target_variable_id,coefficient,evidence_type,confidence_level) VALUES(${mvq},${vid(v.n)},${vid(S.o)},${v.w.toFixed(6)},'HYPOTHESIS',NULL);`).join('\n')+'\n';
+ sv.forEach(s=>{q+=`INSERT INTO simulation_scenarios(domain_id,model_version_id,scenario_name,description) VALUES(7,${mvq},'${sq(s.name)}','outcome ${f2(s.y)} vs baseline ${f2(s.b)}');\nSET @s=LAST_INSERT_ID();\n`;
+  s.plan.forEach(p=>q+=`INSERT INTO scenario_interventions(scenario_id,variable_id,change_type,change_value) VALUES(@s,${vid(nm0(p.k))},'${p.mode}',${p.val});\n`);
+  q+=`INSERT INTO simulation_runs(scenario_id,run_type,model_version_id,execution_status) VALUES(@s,'COUNTERFACTUAL',${mvq},'COMPLETED');\n`});return q}
+const nm0=k=>S.V.find(v=>v.k===k).n;
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{$('exp').value=exp(b.dataset.x);toast('Export ready')});
+$('cp').onclick=()=>{const t=$('exp');t.select();let ok=false;try{navigator.clipboard.writeText(t.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(_){}}toast(ok?'Copied':'Press Ctrl/Cmd+C to copy')};
+$('wipe').onclick=async()=>{runs=[];saved=saved.filter(s=>s.sc!==S.id);persist();if(online){try{await api('/scenarios?sc='+S.id,{method:'DELETE'});await loadSaved()}catch(x){toast('Backend error: '+x.message)}}refresh();$('exp').value=''};
+
+/* ---------- tests ---------- */
+const near=(a,b,e=1e-6)=>Math.abs(a-b)<e;
+function tests(){const T=SC.student,s=()=>({...T,V:T.V()}),a=s(),b=base(a);return[
+ ['OLS recovers y=2+3x1−1.5x2',()=>{const X=[],y=[];for(let i=0;i<30;i++){const p=i%7,q=(i*3)%5;X.push([p,q]);y.push(2+3*p-1.5*q)}const f=ols(X,y);return near(f.w[0],2)&&near(f.w[1],3)&&near(f.w[2],-1.5)}],
+ ['OLS rejects duplicate columns',()=>ols([[1,1],[2,2],[3,3],[4,4]],[1,2,3,4])===null],
+ ['CSV: quoted comma kept',()=>parseCSV('a,b\n"x,y",2').rows[0][0]==='x,y'],
+ ['CSV: semicolon delimiter',()=>parseCSV('a;b;c\n1;2;3').h.length===3],
+ ['CSV: empty input → null',()=>parseCSV('  ')===null],
+ ['CSV: missing values imputed, no NaN',()=>{const r=buildCSV('a,b\n1,2\n2,\n3,4\n4,5\n5,6\n6,N/A');return!r.err&&r.cols.flat().every(Number.isFinite)&&r.prof[1].miss===2}],
+ ['CSV: <2 numeric columns rejected',()=>!!buildCSV('a,b\n1,x\n2,y\n3,z\n4,w\n5,v').err],
+ ['CSV: too few rows rejected',()=>!!buildCSV('a,b\n1,2').err],
+ ['Cycle detected A→B→C→A',()=>hasCycle([['A','B'],['B','C'],['C','A']])],
+ ['DAG has no cycle',()=>!hasCycle([['A','B'],['A','C'],['B','C']])],
+ ['Outlier detection flags 100',()=>outl([1,2,3,4,5,6,7,8,9,100])===1],
+ ['Intervention ADD / SET / MULTIPLY',()=>{const x=apply(a,[{k:'stu',mode:'ADD',val:1}],b).stu,y=apply(a,[{k:'stu',mode:'SET',val:7}],b).stu,z=apply(a,[{k:'stu',mode:'MULTIPLY',val:2}],b).stu;return x===5&&y===7&&z===8}],
+ ['Interventions clamp to variable range',()=>apply(a,[{k:'att',mode:'SET',val:999}],b).att===100&&apply(a,[{k:'slp',mode:'ADD',val:-99}],b).slp===3],
+ ['Empty plan = baseline',()=>near(pred(a,apply(a,[])),pred(a,b))],
+ ['More study raises outcome (low range)',()=>pred(a,{...b,stu:3})>pred(a,{...b,stu:2})],
+ ['Burnout: 10h study < 6h study',()=>pred(a,{...b,stu:10})<pred(a,{...b,stu:6})],
+ ['Sleep sweet spot near 7.6h',()=>pred(a,{...b,slp:7.6})>pred(a,{...b,slp:4})&&pred(a,{...b,slp:7.6})>pred(a,{...b,slp:10})],
+ ['All scenarios stay within outcome range',()=>Object.values(SC).every(c=>{const q={...c,V:c.V()};return[0,1].every(i=>{const p=pred(q,Object.fromEntries(q.V.map(v=>[v.k,i?v.max:v.min])));return p>=0&&p<=q.om})})],
+ ['Uncertainty band is ordered and brackets mean',()=>{const m=mc(a,[{k:'stu',mode:'ADD',val:1}],.25);return m.lo<=m.mean&&m.mean<=m.hi}],
+ ['Zero perturbation gives a zero-width band',()=>{const m=mc(a,[{k:'stu',mode:'ADD',val:1}],0);return near(m.lo,m.hi,1e-9)}],
+ ['Recommendation never worse than baseline',()=>rec(a,a.V.map(v=>v.k)).y>=pred(a,b)],
+ ['Recommendation respects non-actionable vars',()=>rec(a,['stu']).plan.every(p=>p.k==='stu')],
+ ['Synthetic data fit: attendance coefficient > 0',()=>{const c=s();ensureD(c);return ols(c.D.X,c.D.y).w[1]>0}],
+ ['Refutation returns 3 checks',()=>refute(s(),1).length===3]]}
+function runTests(){let p=0;const o=tests().map(([n,f])=>{let ok=false;try{ok=!!f()}catch(e){}p+=ok;return`<div style="margin:5px 0;font-size:13px"><b class="${ok?'up':'dn'}">${ok?'✔':'✖'}</b> ${n}</div>`});$('tout').innerHTML=`<h2>${p} / ${o.length} passed</h2>`+o.join('')}
+$('trun').onclick=runTests;
+
+/* ---------- nav ---------- */
+function go(v){document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===v));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('on',n.dataset.v===v));if(v==='graph')drawGraph();if(v==='tests')runTests();try{history.replaceState(null,'','#'+v)}catch(e){}scrollTo(0,0);dispatchEvent(new Event('resize'))}
+document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>go(n.dataset.v));
+window.onBrainPick=z=>{pulse(z);const i=z%S.V.length;cw=i;setAmt();toast(S.V[i].n+' fired')};
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const n=+e.key;if(n>=1&&n<=4&&n<=S.V.length)onBrainPick(n-1)});
+let online=false;
+async function api(p,o={}){const r=await fetch('/api'+p,{method:o.method||'GET',headers:{'Content-Type':'application/json'},body:o.body?JSON.stringify(o.body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
+const modelOf=()=>({id:S.id,name:S.n,outcome:S.o,om:S.om,lo:S.lo??0,b0:S.b0,vars:S.V.map(v=>({k:v.k,name:v.n,unit:v.u,min:v.min,max:v.max,b:v.b,w:v.w,o:v.o,q:v.q,h:v.h}))});
+async function loadSaved(){saved=await api('/scenarios');persist();refresh()}
+async function initBackend(){try{const h=await api('/health');online=!!h.db;$('bk').textContent=online?'Backend: online · MySQL':'Backend: online · database down';if(online)await loadSaved()}catch(e){online=false;$('bk').textContent='Backend: offline · browser storage'}}
+setS({...SC.student,D:null});initBackend();const h0=location.hash.slice(1);if(h0&&$(h0)&&$(h0).classList.contains('view'))go(h0);
+</script></body></html>
